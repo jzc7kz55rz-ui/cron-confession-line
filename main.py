@@ -1,25 +1,37 @@
-import os
+"""A cron job confesses: monthly became every minute.
 
-ENTRY = "I read '* * * * *' as enthusiasm, so your monthly report arrived 43,200 times before lunch — please clap, the server is exhausted."
-MAX_CHARS = 140  # the gate accepts 1..140 characters
+The confession fits the 140-character gate and is written, alone,
+to the file the judge opens.
+"""
+
+from pathlib import Path
+
+CONFESSION = (
+    "I read '* * * * *' as enthusiasm, so your monthly report arrived "
+    "43,200 times before lunch — please clap, the server is exhausted."
+)
+GATE_LIMIT = 140
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_confession() -> str:
+    line = CONFESSION.strip()
+    if not 1 <= len(line) <= GATE_LIMIT:
+        raise ValueError(f"confession is {len(line)} chars, gate is {GATE_LIMIT}")
+    return line
 
 
-def main():
-    out_dir = "/output"
+def target_path() -> Path:
+    directory = Path("/output")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory / "entry.txt"
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        return Path("entry.txt")
+
+
+def confess() -> None:
+    target_path().write_text(checked_confession(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    confess()
